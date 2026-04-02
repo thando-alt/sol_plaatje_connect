@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Report an Issue – Sol Plaatje Connect</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f5; min-height: 100vh; }
+
+    .header {
+      background: linear-gradient(135deg, #8B0000, #c0392b);
+      color: white; padding: 16px 30px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .header a { color: white; text-decoration: none; font-size: 20px; }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .header p  { font-size: 12px; opacity: 0.8; }
+
+    .container { max-width: 640px; margin: 36px auto; padding: 0 20px 60px; }
+
+    .progress { display: flex; gap: 0; margin-bottom: 32px; }
+    .progress-step {
+      flex: 1; text-align: center; padding: 10px 4px;
+      font-size: 12px; font-weight: 600;
+      border-bottom: 3px solid #ddd; color: #aaa;
+    }
+    .progress-step.active { border-color: #c0392b; color: #8B0000; }
+    .progress-step.done   { border-color: #27ae60; color: #27ae60; }
+
+    .form-card {
+      background: white; border-radius: 14px;
+      padding: 32px; box-shadow: 0 2px 16px rgba(0,0,0,0.09);
+    }
+    .form-card h2 { font-size: 20px; color: #8B0000; margin-bottom: 6px; }
+    .form-card p  { font-size: 13px; color: #888; margin-bottom: 24px; }
+
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-weight: 600; font-size: 13px; color: #444; margin-bottom: 6px; }
+    .required { color: #c0392b; }
+
+    select, input[type="text"], textarea {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #ddd; border-radius: 8px;
+      font-size: 14px; font-family: inherit;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none; border-color: #c0392b; background: white;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .cat-btn {
+      border: 2px solid #eee; border-radius: 10px;
+      padding: 14px 8px; text-align: center;
+      cursor: pointer; transition: all 0.2s; background: white;
+    }
+    .cat-btn:hover { border-color: #c0392b; background: #fff5f5; }
+    .cat-btn.selected { border-color: #8B0000; background: #fff0f0; }
+    .cat-btn .icon  { font-size: 26px; margin-bottom: 6px; }
+    .cat-btn .label { font-size: 12px; font-weight: 600; color: #555; }
+    .cat-btn.selected .label { color: #8B0000; }
+
+    .upload-area {
+      border: 2px dashed #ddd; border-radius: 10px;
+      padding: 30px; text-align: center;
+      cursor: pointer; transition: all 0.2s;
+      background: #fafafa; position: relative;
+    }
+    .upload-area:hover { border-color: #c0392b; background: #fff5f5; }
+    .upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+    .upload-icon { font-size: 36px; margin-bottom: 8px; }
+    .upload-area p { font-size: 13px; color: #888; }
+    .upload-area strong { color: #c0392b; }
+    #preview { margin-top: 12px; display: none; }
+    #preview img { max-width: 100%; border-radius: 8px; max-height: 200px; object-fit: cover; }
+
+    .submit-btn {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #8B0000, #c0392b);
+      color: white; border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-top: 10px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .submit-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .back-link { display: block; text-align: center; margin-top: 16px; color: #888; font-size: 13px; text-decoration: none; }
+    .back-link:hover { color: #c0392b; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <a href="/">&#8592;</a>
+    <div>
+      <h1>Report a Service Issue</h1>
+      <p>Sol Plaatje Connect — Kimberley</p>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="progress">
+      <div class="progress-step active">1. Category</div>
+      <div class="progress-step active">2. Location</div>
+      <div class="progress-step active">3. Photo</div>
+      <div class="progress-step active">4. Submit</div>
+    </div>
+
+    <div class="form-card">
+      <h2>New Issue Report</h2>
+      <p>Fill in the details below. Fields marked <span style="color:#c0392b">*</span> are required.</p>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <input type="hidden" name="category" id="category-input" value="water">
+
+        <div class="form-group">
+          <label>Issue Category <span class="required">*</span></label>
+          <div class="cat-grid">
+            <div class="cat-btn selected" onclick="selectCat(this,'water')">
+              <div class="icon"></div><div class="label">Water Leak</div>
+            </div>
+            <div class="cat-btn" onclick="selectCat(this,'electricity')">
+              <div class="icon"></div><div class="label">Electricity</div>
+            </div>
+            <div class="cat-btn" onclick="selectCat(this,'pothole')">
+              <div class="icon"></div><div class="label">Pothole</div>
+            </div>
+            <div class="cat-btn" onclick="selectCat(this,'waste')">
+              <div class="icon"></div><div class="label">Waste</div>
+            </div>
+            <div class="cat-btn" onclick="selectCat(this,'other')">
+              <div class="icon"></div><div class="label">Other</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="location">Location / Street Address <span class="required">*</span></label>
+          <input type="text" name="location_description" id="location"
+                 placeholder="e.g. Phutanang Road, Ward 8, Galeshewe" required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea name="description" id="description"
+                    placeholder="Describe the issue briefly — e.g. Large pothole causing damage to vehicles..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Photo (optional but recommended)</label>
+          <div class="upload-area" id="upload-area">
+            <input type="file" name="photo" accept="image/*" id="photo-input"
+                   onchange="previewPhoto(this)">
+            <div class="upload-icon"></div>
+            <p><strong>Click to upload</strong> or drag and drop</p>
+            <p>JPG, PNG, HEIC up to 10MB</p>
+          </div>
+          <div id="preview"><img id="preview-img" src="" alt="Preview"></div>
+        </div>
+
+        <button type="submit" class="submit-btn">Submit Report</button>
+      </form>
+
+      <a class="back-link" href="/">← Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    function selectCat(el, value) {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('category-input').value = value;
+    }
+
+    function previewPhoto(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          document.getElementById('preview-img').src = e.target.result;
+          document.getElementById('preview').style.display = 'block';
+          document.getElementById('upload-area').style.borderColor = '#27ae60';
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sol Plaatje Connect</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #8B0000, #c0392b);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .header img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.5);
+      object-fit: cover;
+    }
+    .header-text h1 { font-size: 22px; font-weight: 700; }
+    .header-text p  { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+    .hero {
+      background: linear-gradient(rgba(139,0,0,0.72), rgba(80,0,0,0.80)),
+                  url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Kimberley_Big_Hole_aerial.jpg/1280px-Kimberley_Big_Hole_aerial.jpg')
+                  center/cover no-repeat;
+      color: white;
+      text-align: center;
+      padding: 70px 20px 60px;
+    }
+    .hero h2 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+    .hero p  { font-size: 16px; opacity: 0.9; max-width: 500px; margin: 0 auto 30px; }
+
+    .hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: white; color: #8B0000;
+      padding: 14px 30px; border-radius: 8px;
+      text-decoration: none; font-weight: 700; font-size: 15px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+    .btn-outline {
+      background: transparent; color: white;
+      border: 2px solid white;
+      padding: 14px 30px; border-radius: 8px;
+      text-decoration: none; font-weight: 700; font-size: 15px;
+      transition: background 0.2s;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.15); }
+
+    .stats {
+      background: #8B0000;
+      color: white;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+    }
+    .stat {
+      text-align: center;
+      padding: 18px 40px;
+      border-right: 1px solid rgba(255,255,255,0.2);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-number { font-size: 24px; font-weight: 700; }
+    .stat-label  { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+
+    .section { padding: 50px 30px; max-width: 900px; margin: 0 auto; }
+    .section-title {
+      font-size: 22px; font-weight: 700;
+      color: #8B0000; margin-bottom: 6px;
+    }
+    .section-sub { color: #666; font-size: 14px; margin-bottom: 28px; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      text-decoration: none;
+      color: #333;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-top: 4px solid #c0392b;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.13); }
+    .card-icon { font-size: 38px; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 700; color: #8B0000; }
+    .card-desc  { font-size: 12px; color: #888; margin-top: 6px; }
+
+    .how { background: white; padding: 50px 30px; }
+    .how-inner { max-width: 900px; margin: 0 auto; }
+    .steps { display: flex; gap: 0; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+    .step { text-align: center; padding: 20px; flex: 1; min-width: 160px; position: relative; }
+    .step:not(:last-child)::after {
+      content: '→'; position: absolute;
+      right: -10px; top: 30px;
+      font-size: 22px; color: #c0392b;
+    }
+    .step-num {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #8B0000; color: white;
+      font-size: 20px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px;
+    }
+    .step h4 { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 6px; }
+    .step p  { font-size: 12px; color: #888; }
+
+    .footer {
+      background: #2c2c2c; color: #aaa;
+      text-align: center; padding: 24px;
+      font-size: 13px;
+    }
+    .footer span { color: #c0392b; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/9/9d/Sol_Plaatje_Local_Municipality_Logo.png/220px-Sol_Plaatje_Local_Municipality_Logo.png"
+         alt="Sol Plaatje Logo"
+         onerror="this.style.display='none'">
+    <div class="header-text">
+      <h1>Sol Plaatje Connect</h1>
+      <p>Kimberley Community Service Delivery Portal</p>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h2>Report. Track. Resolve.</h2>
+    <p>Help us keep Kimberley running smoothly by reporting service delivery issues in your community.</p>
+    <div class="hero-buttons">
+      <a class="btn-primary" href="/report/">Report an Issue</a>
+      <a class="btn-outline" href="/tracker/my-reports/">Track My Reports</a>
+    </div>
+  </div>
+
+ 
+  <div class="section">
+    <div class="section-title">What can you report?</div>
+    <div class="section-sub">Select a category below to report a specific issue in your area.</div>
+    <div class="cards">
+      <a class="card" href="/report/">
+        <div class="card-icon"></div>
+        <div class="card-title">Water Leak</div>
+        <div class="card-desc">Burst pipes, no water supply, water outages</div>
+      </a>
+      <a class="card" href="/report/">
+        <div class="card-icon"></div>
+        <div class="card-title">Electricity</div>
+        <div class="card-desc">Power outages, faulty street lights, surges</div>
+      </a>
+      <a class="card" href="/report/">
+        <div class="card-icon"></div>
+        <div class="card-title">Potholes</div>
+        <div class="card-desc">Damaged roads, potholes, broken pavements</div>
+      </a>
+      <a class="card" href="/report/">
+        <div class="card-icon"></div>
+        <div class="card-title">Waste</div>
+        <div class="card-desc">Missed collections, illegal dumping, litter</div>
+      </a>
+      <a class="card" href="/report/">
+        <div class="card-icon"></div>
+        <div class="card-title">Other</div>
+        <div class="card-desc">Any other municipal service issue</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="how">
+    <div class="how-inner">
+      <div class="section-title">How it works</div>
+      <div class="section-sub">Report an issue in under 2 minutes</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>Choose Category</h4>
+          <p>Select the type of issue you want to report</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>Add Location</h4>
+          <p>Enter the street or area where the problem is</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>Upload Photo</h4>
+          <p>Attach a photo to help officials understand the issue</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h4>Track Progress</h4>
+          <p>Receive your reference number and monitor status</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="footer">
+    <span>Sol Plaatje Connect</span> — Kimberley, Northern Cape &nbsp;|&nbsp;
+    Sol Plaatje Local Municipality &nbsp;
+  </div>
+
+</body>
+</html>
