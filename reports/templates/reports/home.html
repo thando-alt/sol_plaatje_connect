@@ -11,6 +11,7 @@
       min-height: 100vh;
     }
 
+    /* ── Header ── */
     .header {
       background: linear-gradient(135deg, #8B0000, #c0392b);
       color: white;
@@ -19,6 +20,7 @@
       align-items: center;
       gap: 16px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      flex-wrap: wrap;
     }
     .header img {
       width: 60px;
@@ -29,7 +31,26 @@
     }
     .header-text h1 { font-size: 22px; font-weight: 700; }
     .header-text p  { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+    
+    /* Language Selector - NEW */
+    .language-wrapper {
+      margin-left: auto;
+    }
+    .language-select {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .language-select option {
+      background: #8B0000;
+      color: white;
+    }
 
+    /* ── Hero banner ── */
     .hero {
       background: linear-gradient(rgba(139,0,0,0.72), rgba(80,0,0,0.80)),
                   url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Kimberley_Big_Hole_aerial.jpg/1280px-Kimberley_Big_Hole_aerial.jpg')
@@ -59,12 +80,14 @@
     }
     .btn-outline:hover { background: rgba(255,255,255,0.15); }
 
+    /* ── Stats bar ── */
     .stats {
       background: #8B0000;
       color: white;
       display: flex;
       justify-content: center;
       gap: 0;
+      flex-wrap: wrap;
     }
     .stat {
       text-align: center;
@@ -75,6 +98,7 @@
     .stat-number { font-size: 24px; font-weight: 700; }
     .stat-label  { font-size: 12px; opacity: 0.8; margin-top: 2px; }
 
+    /* ── Category cards ── */
     .section { padding: 50px 30px; max-width: 900px; margin: 0 auto; }
     .section-title {
       font-size: 22px; font-weight: 700;
@@ -100,6 +124,7 @@
     .card-title { font-size: 15px; font-weight: 700; color: #8B0000; }
     .card-desc  { font-size: 12px; color: #888; margin-top: 6px; }
 
+    /* ── How it works ── */
     .how { background: white; padding: 50px 30px; }
     .how-inner { max-width: 900px; margin: 0 auto; }
     .steps { display: flex; gap: 0; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
@@ -119,16 +144,23 @@
     .step h4 { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 6px; }
     .step p  { font-size: 12px; color: #888; }
 
+    /* ── Footer ── */
     .footer {
       background: #2c2c2c; color: #aaa;
       text-align: center; padding: 24px;
       font-size: 13px;
     }
     .footer span { color: #c0392b; }
+    
+    @media (max-width: 768px) {
+      .step:not(:last-child)::after { display: none; }
+      .language-wrapper { margin-left: 0; margin-top: 10px; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- Header with Language Selector - IMPROVED -->
   <div class="header">
     <img src="https://upload.wikimedia.org/wikipedia/en/thumb/9/9d/Sol_Plaatje_Local_Municipality_Logo.png/220px-Sol_Plaatje_Local_Municipality_Logo.png"
          alt="Sol Plaatje Logo"
@@ -137,50 +169,76 @@
       <h1>Sol Plaatje Connect</h1>
       <p>Kimberley Community Service Delivery Portal</p>
     </div>
+    <div class="language-wrapper">
+      <select class="language-select" id="language-select">
+        <option value="en">🇬🇧 English</option>
+        <option value="tn">🇿🇦 Setswana</option>
+        <option value="af">🇿🇦 Afrikaans</option>
+      </select>
+    </div>
   </div>
 
+  <!-- Hero -->
   <div class="hero">
     <h2>Report. Track. Resolve.</h2>
     <p>Help us keep Kimberley running smoothly by reporting service delivery issues in your community.</p>
     <div class="hero-buttons">
-      <a class="btn-primary" href="/report/">Report an Issue</a>
-      <a class="btn-outline" href="/tracker/my-reports/">Track My Reports</a>
+      <a class="btn-primary" href="/report/">📋 Report an Issue</a>
+      <a class="btn-outline" href="/tracker/my-reports/">📍 Track My Reports</a>
+      <a class="btn-outline" href="/tracker/community-map/">🗺️ Community Map</a>
     </div>
   </div>
 
- 
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-number">5</div>
+      <div class="stat-label">Issue Categories</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">24/7</div>
+      <div class="stat-label">Reporting Available</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">SMS</div>
+      <div class="stat-label">Confirmation Sent</div>
+    </div>
+  </div>
+
+  <!-- Issue Categories -->
   <div class="section">
     <div class="section-title">What can you report?</div>
     <div class="section-sub">Select a category below to report a specific issue in your area.</div>
     <div class="cards">
       <a class="card" href="/report/">
-        <div class="card-icon"></div>
+        <div class="card-icon">💧</div>
         <div class="card-title">Water Leak</div>
         <div class="card-desc">Burst pipes, no water supply, water outages</div>
       </a>
       <a class="card" href="/report/">
-        <div class="card-icon"></div>
+        <div class="card-icon">⚡</div>
         <div class="card-title">Electricity</div>
         <div class="card-desc">Power outages, faulty street lights, surges</div>
       </a>
       <a class="card" href="/report/">
-        <div class="card-icon"></div>
+        <div class="card-icon">🛣️</div>
         <div class="card-title">Potholes</div>
         <div class="card-desc">Damaged roads, potholes, broken pavements</div>
       </a>
       <a class="card" href="/report/">
-        <div class="card-icon"></div>
+        <div class="card-icon">🗑️</div>
         <div class="card-title">Waste</div>
         <div class="card-desc">Missed collections, illegal dumping, litter</div>
       </a>
       <a class="card" href="/report/">
-        <div class="card-icon"></div>
+        <div class="card-icon">📌</div>
         <div class="card-title">Other</div>
         <div class="card-desc">Any other municipal service issue</div>
       </a>
     </div>
   </div>
 
+  <!-- How it works -->
   <div class="how">
     <div class="how-inner">
       <div class="section-title">How it works</div>
@@ -210,11 +268,18 @@
     </div>
   </div>
 
-
+  <!-- Footer -->
   <div class="footer">
     <span>Sol Plaatje Connect</span> — Kimberley, Northern Cape &nbsp;|&nbsp;
-    Sol Plaatje Local Municipality &nbsp;
+    Sol Plaatje Local Municipality &nbsp;|&nbsp; NHCI63110 Assignment 2026
   </div>
 
+  <script>
+    // Language selector demo - demonstrates design intention for multilingual support
+    document.getElementById('language-select')?.addEventListener('change', function(e) {
+      const selectedLang = e.target.options[e.target.selectedIndex].text;
+      alert('🌍 Language would change to: ' + selectedLang + '\n\nIn production, this would translate all UI text to English, Setswana, or Afrikaans to support Thabo and other residents who prefer their native language.');
+    });
+  </script>
 </body>
 </html>

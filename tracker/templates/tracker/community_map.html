@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Community Map – Sol Plaatje Connect</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f5; }
+
+    .header {
+      background: linear-gradient(135deg, #8B0000, #c0392b);
+      color: white; padding: 16px 30px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .header a { color: white; text-decoration: none; font-size: 20px; }
+    .header h1 { font-size: 18px; font-weight: 700; }
+
+    .container { max-width: 1200px; margin: 36px auto; padding: 0 20px 60px; }
+
+    .page-title { font-size: 22px; font-weight: 700; color: #8B0000; margin-bottom: 6px; }
+    .page-sub { font-size: 13px; color: #888; margin-bottom: 24px; }
+
+    .map-wrapper {
+      background: #e8f4fd;
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 25px;
+      border: 1px solid #ddd;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    #community-map {
+      height: 450px;
+      width: 100%;
+      border-radius: 12px;
+      background: #d1ecf9;
+    }
+
+    .map-info {
+      background: rgba(139,0,0,0.08);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #8B0000;
+      text-align: center;
+    }
+
+    .nearby-issues {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .nearby-issues h4 {
+      color: #8B0000;
+      margin-bottom: 15px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .issue-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .issue-item:hover { background: #f9f9f9; }
+    .issue-item:last-child { border-bottom: none; }
+    .issue-icon { font-size: 28px; min-width: 45px; }
+    .issue-details { flex: 1; }
+    .issue-title { font-weight: 600; font-size: 14px; color: #333; }
+    .issue-location { font-size: 12px; color: #888; margin-top: 3px; }
+    .issue-date { font-size: 10px; color: #aaa; margin-top: 3px; }
+    .issue-status {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-submitted { background: #fff3e0; color: #e67e22; }
+    .status-in_progress { background: #e8f4fd; color: #2980b9; }
+    .status-resolved { background: #eafaf1; color: #27ae60; }
+
+    .report-count {
+      background: #8B0000;
+      color: white;
+      border-radius: 50px;
+      padding: 4px 12px;
+      font-size: 12px;
+    }
+
+    .info-box {
+      background: #fff8e1;
+      border-left: 4px solid #f0a500;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .info-box p { font-size: 13px; color: #666; margin: 5px 0; }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #8B0000, #c0392b);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-top: 10px;
+      transition: transform 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-secondary { background: #2980b9; margin-left: 10px; }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #888;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .back-link:hover { color: #8B0000; }
+
+    .empty-issues {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+  </style>
+  
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+  <div class="header">
+    <a href="/">&#8592;</a>
+    <div>
+      <h1>Community Issues Map</h1>
+      <p>See what your neighbours are reporting</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="page-title">🗺️ Community Map</div>
+    <div class="page-sub">View service delivery issues reported in your area - click pins for details</div>
+
+    <div class="map-wrapper">
+      <div id="community-map"></div>
+      <div class="map-info">
+        📍 Click on any pin to see issue details | 🖱️ Drag to pan | 🔍 Zoom in/out
+      </div>
+    </div>
+
+    <div class="nearby-issues">
+      <h4>
+        📍 <span>Recent Community Reports</span>
+        <span class="report-count">{{ reports|length }} issues</span>
+      </h4>
+      
+      {% if reports %}
+        {% for report in reports %}
+        <div class="issue-item" data-id="{{ report.id }}">
+          <div class="issue-icon">
+            {% if report.category == 'water' %}💧
+            {% elif report.category == 'electricity' %}⚡
+            {% elif report.category == 'pothole' %}🛣️
+            {% elif report.category == 'waste' %}🗑️
+            {% else %}📌{% endif %}
+          </div>
+          <div class="issue-details">
+            <div class="issue-title">{{ report.get_category_display }}</div>
+            <div class="issue-location">📍 {{ report.location_description|truncatechars:60 }}</div>
+            <div class="issue-date">🕐 {{ report.submitted_at|date:"d M Y" }}</div>
+          </div>
+          <span class="issue-status status-{{ report.status }}">
+            {% if report.status == 'submitted' %}📋 Submitted
+            {% elif report.status == 'in_progress' %}🔧 In Progress
+            {% elif report.status == 'resolved' %}✅ Resolved
+            {% else %}{{ report.status }}{% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-issues">
+          <div style="font-size: 48px; margin-bottom: 10px;">📭</div>
+          <p>No reports have been submitted yet.</p>
+          <p style="font-size: 12px; margin-top: 5px;">Be the first to report an issue in your community!</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="info-box">
+      <p><strong>✨ Why use the Community Map?</strong></p>
+      <p>✓ See if your issue has already been reported — add your voice instead of creating duplicates</p>
+      <p>✓ Track community-wide progress on service delivery</p>
+      <p>✓ Municipality can prioritize issues affecting more residents</p>
+    </div>
+
+    <div style="text-align: center;">
+      <a href="/report/" class="btn">+ Report New Issue</a>
+      <a href="/tracker/my-reports/" class="btn btn-secondary">📋 My Reports</a>
+    </div>
+    
+    <a href="/" class="back-link">← Back to Home</a>
+  </div>
+
+  <script>
+    // Kimberley center coordinates
+    var kimberleyLat = -28.7383;
+    var kimberleyLng = 24.7638;
+    
+    // Initialize map
+    var map = L.map('community-map').setView([kimberleyLat, kimberleyLng], 13);
+    
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
+    
+    // Helper functions
+    function getStatusColor(status) {
+      if (status === 'submitted') return '#e67e22';
+      if (status === 'in_progress') return '#2980b9';
+      if (status === 'resolved') return '#27ae60';
+      return '#8B0000';
+    }
+    
+    function getCategoryIcon(category, status) {
+      var color = getStatusColor(status);
+      var emoji = '📍';
+      if (category === 'water') emoji = '💧';
+      else if (category === 'electricity') emoji = '⚡';
+      else if (category === 'pothole') emoji = '🛣️';
+      else if (category === 'waste') emoji = '🗑️';
+      else if (category === 'other') emoji = '📌';
+      
+      return L.divIcon({
+        html: '<div style="background: ' + color + '; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">' + emoji + '</div>',
+        iconSize: [36, 36],
+        popupAnchor: [0, -18],
+        className: 'custom-marker'
+      });
+    }
+    
+    // Report data from Django
+    var reports = [
+      {% for report in reports %}
+      {
+        id: {{ report.id }},
+        category: "{{ report.category }}",
+        category_display: "{{ report.get_category_display|escapejs }}",
+        location: "{{ report.location_description|escapejs }}",
+        status: "{{ report.status }}",
+        submitted_at: "{{ report.submitted_at|date:'d M Y' }}",
+        description: "{{ report.description|escapejs|default:'' }}"
+      },
+      {% endfor %}
+    ];
+    
+    // Add markers with spread out positions (since no lat/lng yet)
+    var markers = [];
+    var totalReports = reports.length;
+    
+    for (var i = 0; i < reports.length; i++) {
+      var report = reports[i];
+      // Spread pins around Kimberley
+      var lat = kimberleyLat + ((i - totalReports/2) * 0.008);
+      var lng = kimberleyLng + ((i % 5) * 0.01);
+      
+      var icon = getCategoryIcon(report.category, report.status);
+      
+      var popupContent = '<div style="min-width: 180px;">' +
+        '<div style="font-weight: 700; color: #8B0000; margin-bottom: 5px;">' + report.category_display + '</div>' +
+        '<div style="color: #555; margin-bottom: 5px;">📍 ' + report.location + '</div>' +
+        '<div style="font-size: 11px; color: #888;">🕐 Reported: ' + report.submitted_at + '</div>' +
+        (report.description ? '<div style="margin-top: 5px; font-size: 11px; color: #666;">📝 ' + report.description.substring(0, 100) + '</div>' : '') +
+        '<div style="margin-top: 8px;"><span style="background: ' + getStatusColor(report.status) + '20; color: ' + getStatusColor(report.status) + '; padding: 2px 8px; border-radius: 20px; font-size: 11px;">' + 
+        (report.status === 'submitted' ? '📋 Submitted' : (report.status === 'in_progress' ? '🔧 In Progress' : '✅ Resolved')) + '</span></div>' +
+        '<hr style="margin: 8px 0;">' +
+        '<a href="/tracker/my-reports/" style="font-size: 11px; color: #8B0000;">📋 View all reports →</a>' +
+        '</div>';
+      
+      var marker = L.marker([lat, lng], { icon: icon })
+        .bindPopup(popupContent)
+        .addTo(map);
+      
+      markers.push({ marker: marker, lat: lat, lng: lng, index: i });
+    }
+    
+    // Fit bounds to show all markers
+    if (markers.length > 1) {
+      var bounds = [];
+      for (var i = 0; i < markers.length; i++) {
+        bounds.push([markers[i].lat, markers[i].lng]);
+      }
+      map.fitBounds(bounds, { padding: [30, 30] });
+    }
+    
+    // Click on list items to zoom to marker
+    var issueItems = document.querySelectorAll('.issue-item');
+    for (var i = 0; i < issueItems.length; i++) {
+      issueItems[i].addEventListener('click', (function(idx) {
+        return function() {
+          if (markers[idx]) {
+            map.setView([markers[idx].lat, markers[idx].lng], 16);
+            markers[idx].marker.openPopup();
+            // Remove highlight from all, add to clicked
+            var items = document.querySelectorAll('.issue-item');
+            for (var j = 0; j < items.length; j++) {
+              items[j].style.background = '';
+            }
+            this.style.background = '#fff8e1';
+            document.querySelector('.map-wrapper').scrollIntoView({ behavior: 'smooth' });
+          }
+        };
+      })(i));
+    }
+    
+    // Add scale control
+    L.control.scale({ metric: true, imperial: false }).addTo(map);
+  </script>
+</body>
+</html>

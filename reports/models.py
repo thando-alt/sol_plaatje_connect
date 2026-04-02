@@ -22,6 +22,13 @@ class IssueReport(models.Model):
     photo = models.ImageField(upload_to='issue_photos/', blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='submitted')
     submitted_at = models.DateTimeField(auto_now_add=True)
+    
+    # NEW: Fields for map coordinates
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="Latitude coordinate for map")
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="Longitude coordinate for map")
+    
+    # Optional: For resolved date tracking
+    resolved_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.category} - {self.location_description} ({self.status})"
